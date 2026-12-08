@@ -1,0 +1,269 @@
+:root {
+  --bg: #060b2e;
+  --tile: #0b1a6b;
+  --tile-hi: #14299b;
+  --gold: #ffcc4d;
+  --ink: #ffffff;
+  --dead: #04081c;
+  --bad: #ff6b6b;
+  --bad-btn: #c62828;
+  --pad: clamp(6px, 1.4vw, 14px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+           max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  gap: var(--pad);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* no double-tap zoom mid-game; pinch still works */
+}
+button, input { font-family: inherit; }
+input { user-select: text; -webkit-user-select: text; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.btn:focus-visible { outline-color: #000; outline-offset: -5px; }
+button { cursor: pointer; border: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hidden { display: none !important; }
+
+/* ---------- header ---------- */
+header {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+h1 {
+  font-size: clamp(18px, 3vw, 34px);
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-shadow: 3px 3px 0 #000;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#controls { display: flex; gap: 8px; }
+.small { background: #223; color: #fff; padding: 8px 14px; min-height: 36px; border-radius: 6px; font-size: 13px; }
+.small:disabled, .pl button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- scores ---------- */
+#scores {
+  display: flex;
+  gap: clamp(6px, 1vw, 12px);
+  flex-wrap: wrap;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1400px;
+}
+.player {
+  background: var(--tile);
+  border: 3px solid #000;
+  border-radius: 8px;
+  padding: 4px 16px;
+  text-align: center;
+  min-width: 110px;
+  max-width: 240px;
+  overflow: hidden;
+}
+.player .nm {
+  font-size: 13px; letter-spacing: 2px; opacity: .85; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.player .sc { font-size: 22px; font-weight: bold; color: var(--gold); }
+.player .sc.neg { color: var(--bad); }
+
+/* ---------- board ---------- */
+#board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  gap: clamp(3px, .5vw, 6px);
+  width: 100%;
+  max-width: 1400px;
+  flex: 1;
+  min-height: 0;
+}
+.cat {
+  background: var(--tile);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 4px;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: clamp(9px, 1.2vw, 17px);
+  letter-spacing: 1px;
+  line-height: 1.15;
+  border-bottom: 4px solid #000;
+}
+.clue-btn {
+  background: var(--tile);
+  color: var(--gold);
+  font-size: clamp(14px, min(3vw, 5vh), 42px);
+  font-weight: bold;
+  text-shadow: 2px 2px 0 #000;
+  min-height: 0;
+  transition: background .12s;
+}
+@media (hover: hover) { .clue-btn:hover:not(:disabled) { background: var(--tile-hi); } }
+.clue-btn:active:not(:disabled) { background: var(--tile-hi); }
+.clue-btn:disabled { background: var(--dead); color: transparent; cursor: default; }
+
+/* phones in portrait: tight columns */
+@media (max-width: 600px) {
+  .cat { letter-spacing: 0; padding: 6px 2px; border-bottom-width: 3px; font-size: clamp(9px, 2.4vw, 13px); }
+  .player { min-width: 0; max-width: none; padding: 3px 10px; flex: 1 1 28%; }
+  .player .nm { font-size: 11px; letter-spacing: 1px; }
+  .player .sc { font-size: 18px; }
+}
+/* phones in landscape: every pixel of height counts */
+@media (max-height: 500px) {
+  header { display: contents; }
+  h1 { display: none; }
+  #controls { order: 3; }
+  body { gap: 6px; }
+  #scores { flex-wrap: nowrap; }
+  .player { padding: 2px 10px; display: flex; gap: 8px; align-items: baseline; min-width: 0; flex: 1 1 0; justify-content: center; }
+  .player .sc { flex-shrink: 0; }
+  .clue-btn { font-size: clamp(11px, 4.5vh, 24px); }
+  .player .sc { font-size: 16px; }
+  .cat { padding: 4px 2px; }
+  .small { min-height: 30px; padding: 4px 12px; }
+}
+
+/* ---------- full-screen panels (clue + setup) ---------- */
+.panel {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: max(5vw, env(safe-area-inset-top)) max(5vw, env(safe-area-inset-right))
+           max(5vw, env(safe-area-inset-bottom)) max(5vw, env(safe-area-inset-left));
+}
+.panel.show { display: flex; }
+
+#modal { background: var(--tile); text-align: center; gap: clamp(14px, 3vh, 28px); z-index: 10; }
+/* safe centring: long clues scroll instead of clipping off the top */
+#modal > :first-child { margin-top: auto; }
+#modal > :last-child { margin-bottom: auto; }
+#mCat { font-size: clamp(13px, 2vw, 24px); color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+#mText {
+  font-size: clamp(20px, min(4.2vw, 6vh), 60px);
+  font-weight: bold;
+  text-transform: uppercase;
+  line-height: 1.25;
+  max-width: 22ch;
+  text-shadow: 3px 3px 0 #000;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Estonian translation under the English clue, for players with less English */
+#mQ { display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2vh, 20px); }
+#mTextEt {
+  font-size: clamp(16px, min(2.8vw, 4vh), 36px);
+  line-height: 1.3;
+  max-width: 30ch;
+  color: #c9d3ff;
+  padding-top: clamp(10px, 2vh, 20px);
+  border-top: 2px solid rgba(255, 255, 255, .25);
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* two languages need more room: smaller, wider English text */
+#mQ.bi #mText { font-size: clamp(18px, min(3vw, 3.6vh), 40px); max-width: 34ch; }
+#mQ.bi #mTextEt { font-size: clamp(15px, min(2.2vw, 2.8vh), 28px); max-width: 44ch; }
+#mAnswer { font-size: clamp(20px, min(3.4vw, 5vh), 46px); color: var(--gold); font-weight: bold; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  background: var(--gold);
+  color: #000;
+  font-size: clamp(15px, 1.6vw, 22px);
+  font-weight: bold;
+  padding: 12px 24px;
+  min-height: 48px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn.ghost { background: #fff; }
+.btn.bad { background: var(--bad-btn); color: #fff; }
+/* who-is-answering buttons: equal widths, long names truncate */
+#mStage { width: 100%; }
+.row.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); max-width: 960px; margin-inline: auto; }
+.row.players .btn { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 12px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.hint { font-size: 15px; opacity: .75; letter-spacing: 1px; }
+
+/* ---------- setup ---------- */
+#setup { background: var(--bg); z-index: 20; gap: 22px; padding-bottom: 0; }
+#setup h1 { font-size: clamp(28px, 6vw, 56px); margin-top: 8px; }
+#setup section { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+#setup h2 { font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+#playerList { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.pl { display: flex; gap: 6px; }
+.pl input {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px; /* >=16px stops iOS zooming on focus */
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #000;
+  background: var(--tile);
+  color: #fff;
+}
+.pl input:focus { outline: 2px solid var(--gold); }
+.pl button { background: #223; color: #fff; width: 44px; border-radius: 8px; font-size: 20px; }
+#catGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.chip {
+  background: var(--tile);
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 8px;
+  padding: 12px 8px;
+  min-height: 56px;
+  font-size: 15px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+}
+.chip.on { border-color: var(--gold); background: var(--tile-hi); color: var(--gold); }
+.chip .tag { display: block; font-size: 11px; font-weight: normal; opacity: .8; letter-spacing: 1px; margin-top: 3px; }
+.setup-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+#startBar { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: var(--bg); width: 100%; max-width: 900px; justify-content: center; }
+
+/* small phones: long clue + 6 players must still fit without scrolling */
+@media (max-height: 700px) {
+  #mText { font-size: clamp(17px, min(4.2vw, 4.5vh), 60px); }
+  #modal .btn { min-height: 42px; padding: 8px 16px; }
+}
+/* clue screen on short (landscape phone) viewports: keep the buttons in view */
+@media (max-height: 500px) {
+  #modal { gap: 10px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #mText { max-width: 44ch; font-size: 17px; text-shadow: 2px 2px 0 #000; }
+  #mAnswer { font-size: 18px; }
+  /* both languages side by side, so neither pushes the buttons off screen */
+  #mQ.bi { flex-direction: row; align-items: flex-start; text-align: left; gap: 14px; }
+  #mQ.bi > * { flex: 1; max-width: none; }
+  #mQ.bi #mText { font-size: 15px; }
+  #mQ.bi #mTextEt { font-size: 14px; max-width: none; border-top: none; padding-top: 0; border-left: 2px solid rgba(255, 255, 255, .25); padding-left: 14px; }
+  .btn { min-height: 40px; padding: 8px 18px; }
+  .row { margin-top: 8px !important; }
+}
