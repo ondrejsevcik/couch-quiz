@@ -13,11 +13,15 @@ export function renderSetup(game: Game): void {
     input.placeholder = "Player " + (i + 1);
     input.maxLength = 16;
     input.setAttribute("aria-label", "Player " + (i + 1) + " name");
-    input.addEventListener("input", () => game.renamePlayer(i, input.value));
-    row.appendChild(input);
     const remove = button("", "×", () => game.removePlayer(i));
     remove.title = "Remove player";
     remove.setAttribute("aria-label", "Remove " + game.playerName(i));
+    // Typing saves without a re-render, so keep the remove button's label in step here.
+    input.addEventListener("input", () => {
+      game.renamePlayer(i, input.value);
+      remove.setAttribute("aria-label", "Remove " + game.playerName(i));
+    });
+    row.appendChild(input);
     remove.disabled = game.players.length <= MIN_PLAYERS;
     row.appendChild(remove);
     list.appendChild(row);

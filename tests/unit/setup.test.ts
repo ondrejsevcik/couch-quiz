@@ -53,6 +53,17 @@ test("starting deals 6 unique columns, two questions per level in row order", ()
   }
 });
 
+test("starting needs exactly six different categories", () => {
+  const { game } = newGame();
+  const names = CATEGORIES.slice(0, 6).map(c => c.name);
+  game.start(names.slice(0, 5));
+  game.start([...names.slice(0, 5), names[0]]);
+  expect(game.state).toBeNull();
+  expect(game.view).toBe("setup");
+  game.start(names);
+  expect(game.view).toBe("game");
+});
+
 test("random pick prefers categories not played yet", () => {
   const { game } = newGame({ started: true });
   const first = stateOf(game).board.map(c => c.name);

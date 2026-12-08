@@ -10,9 +10,9 @@
   // Custom domain: Cloudflare creates the DNS record and certificate on
   // deploy. The ondrejsevcik.com zone must be in the same Cloudflare account.
   "routes": [{ "pattern": "couch-quiz.ondrejsevcik.com", "custom_domain": true }],
-  // Production is reachable only at the custom domain, so search engines
-  // never see a second copy on *.workers.dev.
+  // Production has no *.workers.dev address, only the custom domain.
   "workers_dev": false,
-  // Branch builds still get their own preview addresses for testing.
+  // Branch builds still get public *.workers.dev preview addresses for
+  // testing. Nothing links to them; set this to false to remove them.
   "preview_urls": true
 }

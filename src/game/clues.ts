@@ -14,10 +14,15 @@ const answerText = (c: Clue): string =>
 // Numbers ("Two", "1969") are too common in questions to count as mentions.
 const NUMBER = /^(\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/;
 
+// Whole-word match. Letters and digits are tested the Unicode way: `\b` only
+// knows ASCII, so it misses answers ending in punctuation ("Washington, D.C.")
+// and sees word edges inside accented words ("bon appétit").
 const mentions = (c: Clue, answer: string): boolean =>
   answer.length > 2 &&
   !NUMBER.test(answer) &&
-  new RegExp("\\b" + answer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test((c[1] + " " + c[3]).toLowerCase());
+  new RegExp("(?<![\\p{L}\\p{N}])" + answer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "u").test(
+    (c[1] + " " + c[3]).toLowerCase(),
+  );
 
 /** Two clues clash on one board if they share an answer or one names the other's. */
 export const clash = (a: Clue, b: Clue): boolean =>

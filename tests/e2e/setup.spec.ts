@@ -50,6 +50,7 @@ test("players: 2 to 6, typed names show on the scoreboard, blanks become Player 
   await inputs.first().fill("Ann");
   // Typing must not re-render the list, or the input would lose focus mid-word.
   await expect(inputs.first()).toBeFocused();
+  await expect(page.getByRole("button", { name: "Remove Ann" })).toBeVisible();
   await page.getByRole("button", { name: "Random 6" }).click();
   await page.locator("#startGame").click();
   await expect(page.locator("#scores .nm")).toHaveText(["Ann", "Player 2"]);

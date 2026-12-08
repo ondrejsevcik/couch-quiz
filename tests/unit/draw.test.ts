@@ -30,6 +30,15 @@ test("clues clash when one names the other's answer or they share one", () => {
   expect(clash(mars, pacific)).toBe(false);
 });
 
+test("answers ending in punctuation or next to accented letters are matched as whole words", () => {
+  const capital: Clue = [1, "What is the capital of the United States?", "Washington, D.C.", "?"];
+  const whiteHouse: Clue = [1, "Which building in Washington, D.C. is the home of the US president?", "The White House", "?"];
+  const eris: Clue = [3, "Which dwarf planet is named after a goddess of strife?", "Eris", "?"];
+  const event: Clue = [2, "Which phone was shown first?", "The iPhone", "Millist telefoni näidati erisündmusel esimesena?"];
+  expect(clash(capital, whiteHouse)).toBe(true);
+  expect(clash(eris, event)).toBe(false);
+});
+
 test("number answers do not count as mentions", () => {
   const two: Clue = [1, "How many wheels does a bicycle have?", "Two", "?"];
   const wars: Clue = [1, "How many world wars were there? Not two hundred.", "2", "?"];

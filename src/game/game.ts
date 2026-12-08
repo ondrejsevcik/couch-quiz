@@ -97,6 +97,8 @@ export class Game {
 
   /** Deals a new board for the given categories. Scores carry over. */
   start(names: readonly string[] = this.picked): void {
+    // A board of any other size could not be restored after a reload.
+    if (names.length !== BOARD_SIZE || new Set(names).size !== BOARD_SIZE) return;
     const taken: Clue[] = [];
     const columns = names.map(name => {
       const cat = this.categories.find(c => c.name === name);
