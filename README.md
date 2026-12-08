@@ -21,7 +21,8 @@ game. Each question is shown in English with an Estonian translation beneath.
 ## Development
 
 Vanilla TypeScript built with [Vite](https://vite.dev). Nothing from npm ships
-to players; the packages are build and test tooling only. Needs Node 22.18+.
+to players; the packages are build and test tooling only. Needs Node 22.18+ and npm 11.10+ (installs fail on older npm, because it would
+ignore the package-age rule in `.npmrc`).
 
 ```
 npm install
@@ -80,7 +81,9 @@ no credentials live in this repo. One-time setup:
    `wrangler.jsonc`).
 3. Set the build command to `npm run build` and the deploy command to
    `npx wrangler deploy`. Leave the root directory as `/`.
-4. Save and deploy. Every push to `main` now builds and deploys; other branches
+4. If the build fails on `npm install` with an engine error, the build image's
+   npm is too old: add a build variable `NODE_VERSION` set to `24` or newer.
+5. Save and deploy. Every push to `main` now builds and deploys; other branches
    get preview URLs if you enable non-production branch builds.
 
 The game is served at https://couch-quiz.ondrejsevcik.com, set by `routes` in

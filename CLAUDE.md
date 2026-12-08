@@ -39,8 +39,10 @@ re-renders everything from `Game`'s public fields. Keep that one direction:
 - **No runtime dependencies.** Nothing from npm or a CDN ships to players;
   the browser gets only this repo's own code. Dev tooling (Vite, TypeScript,
   Vitest, Playwright) is fine, but keep it short: every package is supply-chain
-  surface. `.npmrc` disables install scripts and requires packages to be a week
-  old; don't loosen it.
+  surface. `.npmrc` disables install scripts, requires packages to be a week
+  old, and refuses npm older than 11.10 (which would ignore that rule); don't
+  loosen it. `wrangler` is a dev dependency only so deploys use the locked
+  version instead of whatever is newest.
 - **No framework.** The UI is small render functions; that was a deliberate
   choice over React/Preact/Svelte.
 - **Imports use the `.ts` extension** and types use `import type`, so Node can
