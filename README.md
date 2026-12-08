@@ -83,6 +83,9 @@ no credentials live in this repo. One-time setup:
 4. Save and deploy. Every push to `main` now builds and deploys; other branches
    get preview URLs if you enable non-production branch builds.
 
+The game is served at https://couch-quiz.ondrejsevcik.com, set by `routes` in
+`wrangler.jsonc`; Cloudflare creates the DNS record and certificate on deploy.
+
 To deploy by hand instead: `npm run build && npx wrangler deploy`.
 
 ## License
