@@ -4,6 +4,11 @@
 {
   "name": "couch-quiz",
   "compatibility_date": "2026-12-01",
+  // Wrangler runs this before every deploy and preview, so dist/ exists even
+  // if the build command in the Cloudflare dashboard is empty.
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "./dist"
   },

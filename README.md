@@ -91,7 +91,11 @@ Cloudflare's build image ships an older npm than this repo requires. The
 `packageManager` field in `package.json` is what tells it which npm to use, so
 keep that at an exact version of 11.10 or newer.
 
-To deploy by hand instead: `npm run build && npx wrangler deploy`.
+`wrangler.jsonc` also names `npm run build` as its own build step, so wrangler
+builds `dist/` before every deploy and preview even when the dashboard's build
+command is empty.
+
+To deploy by hand instead: `npx wrangler deploy`.
 
 ## License
 
