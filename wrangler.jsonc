@@ -14,5 +14,8 @@
   "workers_dev": false,
   // Branch builds still get public *.workers.dev preview addresses for
   // testing. Nothing links to them; set this to false to remove them.
-  "preview_urls": true
+  "preview_urls": true,
+  // Required by `wrangler preview`, which Cloudflare runs for branch builds.
+  // Empty: previews need no settings of their own.
+  "previews": {}
 }
