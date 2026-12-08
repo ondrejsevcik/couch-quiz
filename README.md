@@ -81,13 +81,15 @@ no credentials live in this repo. One-time setup:
    `wrangler.jsonc`).
 3. Set the build command to `npm run build` and the deploy command to
    `npx wrangler deploy`. Leave the root directory as `/`.
-4. If the build fails on `npm install` with an engine error, the build image's
-   npm is too old: add a build variable `NODE_VERSION` set to `24` or newer.
-5. Save and deploy. Every push to `main` now builds and deploys; other branches
+4. Save and deploy. Every push to `main` now builds and deploys; other branches
    get preview URLs if you enable non-production branch builds.
 
 The game is served at https://couch-quiz.ondrejsevcik.com, set by `routes` in
 `wrangler.jsonc`; Cloudflare creates the DNS record and certificate on deploy.
+
+Cloudflare's build image ships an older npm than this repo requires. The
+`packageManager` field in `package.json` is what tells it which npm to use, so
+keep that at an exact version of 11.10 or newer.
 
 To deploy by hand instead: `npm run build && npx wrangler deploy`.
 

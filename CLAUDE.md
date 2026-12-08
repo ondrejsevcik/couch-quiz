@@ -41,7 +41,9 @@ re-renders everything from `Game`'s public fields. Keep that one direction:
   Vitest, Playwright) is fine, but keep it short: every package is supply-chain
   surface. `.npmrc` disables install scripts, requires packages to be a week
   old, and refuses npm older than 11.10 (which would ignore that rule); don't
-  loosen it. `wrangler` is a dev dependency only so deploys use the locked
+  loosen it. The exact `packageManager` version in `package.json` is how
+  Cloudflare's build picks its npm; removing it breaks the deploy. `wrangler`
+  is a dev dependency only so deploys use the locked
   version instead of whatever is newest.
 - **No framework.** The UI is small render functions; that was a deliberate
   choice over React/Preact/Svelte.
