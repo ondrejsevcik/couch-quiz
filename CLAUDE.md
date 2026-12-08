@@ -1,20 +1,51 @@
 # Couch Quiz
 
 A trivia board quiz for 2–6 players sharing one screen — phone, iPad or
-desktop. Published on GitHub Pages. Don't name the TV quiz show it's modelled
+desktop. Hosted on Cloudflare Workers. Don't name the TV quiz show it's modelled
 on anywhere in the repo, UI, clues or GitHub description — it's a trademark.
+
+## Architecture
+
+Vanilla TypeScript built with Vite, deployed to Cloudflare Workers as static
+assets (`wrangler.jsonc` serves `dist/`; Cloudflare builds on every push to
+`main`). There is no server code and no multi-device sync: one shared device.
+
+```
+index.html            markup only; loads src/styles.css and src/main.ts
+src/main.ts           wires localStorage + questions + UI together
+src/game/             rules and state, no DOM access (unit-tested in Node)
+  game.ts             Game class: all state, every action, subscribe()
+  draw.ts             random category pick, drawing clues for a board
+  clues.ts            clueKey (storage hash), clash (clues naming each other)
+  storage.ts          save/load, validation of saved games
+  constants.ts, types.ts
+src/ui/               DOM rendering; reads Game's fields, calls its methods
+  app.ts              mountApp: control wiring and the render loop
+  setup.ts, board.ts, clue.ts, dom.ts
+  labels.ts           SOFT_HYPHENS; screen.ts: the phone breakpoint
+src/questions/        one file per category, listed in index.ts
+src/styles.css
+tests/unit/           Vitest: game logic and question-pool shape
+tests/e2e/            Playwright: real browsers at four viewports
+scripts/leak-check.ts answer-leak report
+```
+
+Every `Game` action saves to storage and notifies subscribers; the UI then
+re-renders everything from `Game`'s public fields. Keep that one direction:
+`src/game/` must never import from `src/ui/` or touch `document`.
 
 ## Hard constraints
 
-- **Zero dependencies, ever.** No npm packages, no CDN links, no build step.
-  Dependencies were explicitly rejected as a security concern.
-- **Everything lives in `index.html`** — markup, CSS, and JS in one file.
-- **Must run from `file://`.** Never introduce `fetch()` of local files; CORS
-  blocks it on `file://`. This is why the questions are a JS object literal
-  inside the `<script>` instead of a separate `questions.json`.
+- **No runtime dependencies.** Nothing from npm or a CDN ships to players;
+  the browser gets only this repo's own code. Dev tooling (Vite, TypeScript,
+  Vitest, Playwright) is fine, but keep it short: every package is supply-chain
+  surface. `.npmrc` disables install scripts and requires packages to be a week
+  old; don't loosen it.
+- **No framework.** The UI is small render functions; that was a deliberate
+  choice over React/Preact/Svelte.
+- **Imports use the `.ts` extension** and types use `import type`, so Node can
+  run `scripts/` directly (type stripping) with no extra tool.
 - **One shared device.** No server, no multi-device sync.
-
-Node may be used for *testing only*. It must never become a runtime requirement.
 
 ## Game rules
 
@@ -50,14 +81,19 @@ queries matter: `max-width: 600px` (portrait phone, tight columns) and
 `max-height: 500px` (landscape phone: title hidden, scores inline, compact
 clue screen so the judge buttons stay in view). Category names must be short —
 max ~12 characters per word. Any word of 9+ letters needs an entry in
-`SOFT_HYPHENS` (tests enforce it) or it breaks mid-letter in a phone column.
+`SOFT_HYPHENS` in `src/ui/labels.ts` (tests enforce it) or it breaks
+mid-letter in a phone column.
 
-Check changes at 390x844, 844x390, 1024x768 and desktop.
+The e2e suite checks this at 390x844, 844x390, 1024x768 and 1440x900: no page
+scroll, every tile in view, and the longest clue in the pool with six
+long-named players still showing its buttons.
 
 ## Editing questions
 
-The `CATEGORIES` array at the top of the `<script>` block. Each category has a
-`pool` of **100 questions**, each `[level, "question", "answer", "Estonian
+One file per category in `src/questions/`, each exporting a `Category`. To add
+a category, create its file and add it to the `CATEGORIES` list in
+`src/questions/index.ts` (that order is the order on the setup screen). Each
+category has a `pool` of **100 questions**, each `[level, "question", "answer", "Estonian
 question"]`: 34 at level 1 (100/200), 33 at level 2 (300/400), 33 at level 3
 (500/600). Tests enforce the shape and counts.
 
@@ -145,8 +181,11 @@ it. Real examples that were caught and fixed:
 
 Also avoid one clue naming another clue's answer anywhere on the board.
 
-Run `node test/leak.cjs` to catch both automatically. It reports exact-word
-leaks, stem matches, and cross-clue mentions. It over-reports (short words like
+Run `npm run leaks` to catch the first automatically: it reports exact-word
+leaks and stem matches in the English and Estonian lines. Clues that name each
+other's answers are kept off the same board at runtime (`clash()` in
+`src/game/clues.ts`, with a test that deals 30 boards). The leak report
+over-reports (short words like
 "world" or "engine" trip it), so read the output rather than trusting the count.
 
 ### Song lyrics
@@ -156,22 +195,25 @@ from authorship, performers, year, chart history, and background instead.
 
 ## Testing
 
-Logic tests run the page's script inside a `vm` context against a hand-rolled
-DOM stub:
-
 ```
-node test/run.cjs    # game logic
-node test/leak.cjs   # answer leakage in clues
+npm run check        # everything below except the leak report
+npm run typecheck    # tsc
+npm test             # Vitest: game logic, storage, question-pool shape
+npm run test:e2e     # Playwright: builds, then plays the game in real browsers
+npm run leaks        # answer leakage report (read it, don't count it)
 ```
 
-**A passing logic suite does not mean the game works.** The stub's
-`classList.add` is a no-op, so a missing-`show`-class bug once made every clue
-invisible while the whole suite passed. Any change touching `render*` must be
-clicked through in a real browser before committing.
+Run `npm run check` before every commit that touches code. The first e2e run
+on a machine needs `npx playwright install chromium webkit`.
 
-Browser checks so far have used the Safari MCP (`mcp__safari-mcp-stp__*`); the
-Chrome extension has not connected in this environment. Its viewport screenshot
-comes back blank — use `full_page: true`.
+The unit tests cover rules without a DOM, so they cannot see rendering bugs: a
+missing `show` class once made every clue invisible while the logic suite
+passed. The e2e suite exists for that. It runs against the production build in
+WebKit (phone portrait, phone landscape, tablet) and Chromium (desktop). Any
+new UI behaviour needs an e2e test; any new rule needs a unit test.
+
+In e2e tests, select the Start button by `#startGame`: the accessible name
+"Start" also matches the "Startups" category chip.
 
 ## Commits
 
