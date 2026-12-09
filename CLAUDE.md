@@ -12,6 +12,8 @@ assets (`wrangler.jsonc` serves `dist/`; Cloudflare builds on every push to
 
 ```
 index.html            markup only; loads src/styles.css and src/main.ts
+public/               copied as-is: icons, manifest, link-preview image,
+                      _headers (CSP and other headers Cloudflare sends)
 src/main.ts           wires localStorage + questions + UI together
 src/game/             rules and state, no DOM access (unit-tested in Node)
   game.ts             Game class: all state, every action, subscribe()
@@ -28,6 +30,7 @@ src/styles.css
 tests/unit/           Vitest: game logic and question-pool shape
 tests/e2e/            Playwright: real browsers at four viewports
 scripts/leak-check.ts answer-leak report
+scripts/make-images.ts renders the PNGs in public/
 ```
 
 Every `Game` action saves to storage and notifies subscribers; the UI then

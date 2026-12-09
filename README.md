@@ -38,6 +38,7 @@ npm run preview      # serve the built dist/
 | `src/ui/` | Rendering: setup screen, board, clue screen |
 | `src/questions/` | One file per category, 100 questions each |
 | `src/styles.css` | All styling |
+| `public/` | Icons, web manifest, link-preview image, and `_headers` (security headers Cloudflare sends) |
 | `tests/unit/` | Vitest tests for the game logic and question pools |
 | `tests/e2e/` | Playwright tests that play the game in real browsers |
 
@@ -96,6 +97,11 @@ builds `dist/` before every deploy and preview even when the dashboard's build
 command is empty.
 
 To deploy by hand instead: `npx wrangler deploy`.
+
+`public/_headers` sets a Content-Security-Policy that only allows this site's
+own files, and lets the game be embedded in a frame only on ondrejsevcik.com.
+The icons and link-preview image in `public/` are rendered by
+`node scripts/make-images.ts`.
 
 ## License
 
